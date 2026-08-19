@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+  <head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+    <title>SGSO — Gestão Operacional</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="style.css"/>
+  </head>
+<body>
+
+<!-- ══════════════ LOGIN ══════════════ -->
+<div id="lp">
+  <div class="lp-form-col">
+    <div class="lp-top">
+      <div class="lp-logo">
+        <div class="lp-logo-mark">SA</div>
+        <div class="lp-logo-name">SGSO<span>Sistema de Gerenciamento de Segurança Operacional</span></div>
+      </div>
+      <div class="lp-h">Entrar no sistema</div>
+      <div class="lp-sub">Selecione o perfil e insira suas credenciais de acesso.</div>
+      <div class="role-row">
+        <button class="role-btn on" onclick="setRole('admin')" data-role="admin">Administrador</button>
+        <button class="role-btn" onclick="setRole('user')" data-role="user">Usuário operacional</button>
+      </div>
+      <div class="lp-field">
+        <label class="lp-label">Usuário</label>
+        <input class="lp-input" id="li-u" placeholder="nome de usuário" autocomplete="off"/>
+      </div>
+      <div class="lp-field">
+        <label class="lp-label">Senha</label>
+        <input class="lp-input" type="password" id="li-p" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"/>
+      </div>
+      <button class="lp-btn" onclick="doLogin()">Entrar</button>
+      <div id="li-err" class="lp-err">Usuário ou senha incorretos. Tente novamente.</div>
+      <div class="lp-hint">Demo — admin: <strong>admin</strong> / <strong>admin123</strong> &nbsp; usuário: <strong>user</strong> / <strong>user123</strong></div>
+    </div>
+    <div class="lp-bottom">Sistema SGSO &nbsp;·&nbsp; Uso interno exclusivo &nbsp;·&nbsp; Dados protegidos</div>
+  </div>
+  <div class="lp-info-col">
+    <div class="lp-eyebrow">Sistema operacional aeroportuário</div>
+    <div class="lp-tagline">Controle.<br/><em>Rastreabilidade.</em><br/>Conformidade.</div>
+    <div class="lp-desc">Plataforma centralizada para gestão de riscos aeronáuticos, inspeções de segurança e registro de ocorrências operacionais.</div>
+    <div class="lp-feats">
+      <div class="lp-feat"><div class="lp-feat-tag">FOD · Fauna · Incêndio · Obras</div>Checklists dinâmicos por categoria</div>
+      <div class="lp-feat"><div class="lp-feat-tag">Ocorrências</div>Registro, tratativa e resolução</div>
+      <div class="lp-feat"><div class="lp-feat-tag">Dashboard</div>Indicadores operacionais em tempo real</div>
+      <div class="lp-feat"><div class="lp-feat-tag">Usuários</div>Controle de acesso por perfil</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ SHELL ══════════════ -->
+<div id="shell" style="display:none;height:100vh;overflow:hidden;">
+  <nav id="sidebar">
+    <div class="sb-head">
+      <div class="sb-mark">SA</div>
+      <div class="sb-name">SGSO<small>Gestão Operacional</small></div>
+    </div>
+    <div class="sb-body">
+      <div class="sb-group">
+        <div class="sb-group-label">Principal</div>
+        <button class="ni admin-only" onclick="SV('dashboard')" data-tip="Dashboard"><span class="ni-ico">⬛</span><span class="ni-lbl">Dashboard</span></button>
+      </div>
+      <div class="sb-group">
+        <div class="sb-group-label">Operações</div>
+        <button class="ni admin-only" onclick="SV('inspecao')" data-tip="Inspeção de Segurança"><span class="ni-ico">◼</span><span class="ni-lbl">Inspeção de Segurança</span><span class="ni-badge" id="bi" style="display:none;">0</span></button>
+        <button class="ni" onclick="SV('riscos')" data-tip="Gerenc. de Riscos"><span class="ni-ico">◼</span><span class="ni-lbl">Gerenc. de Riscos</span><span class="ni-badge" id="br" style="display:none;">!</span></button>
+      </div>
+      <div class="sb-group admin-only" id="sb-adm">
+        <div class="sb-group-label">Administração</div>
+        <button class="ni admin-only" onclick="SV('usuarios')" data-tip="Usuários"><span class="ni-ico">◼</span><span class="ni-lbl">Usuários</span></button>
+      </div>
+    </div>
+    <div class="sb-foot">
+      <button class="ni" onclick="doLogout()" data-tip="Sair"><span class="ni-ico">◼</span><span class="ni-lbl">Sair do sistema</span></button>
+    </div>
+  </nav>
+
+  <div id="main" style="flex:1;display:flex;flex-direction:column;overflow:hidden;">
+    <header id="topbar">
+      <button class="tb-tog" onclick="toggleSB()">☰</button>
+      <span class="tb-crumb"><strong id="tb-pg">Dashboard</strong></span>
+      <div class="tb-ping"><div class="tb-ping-dot"></div>Online</div>
+      <div class="tb-sp"></div>
+      <div class="tb-clock" id="tb-clk">--:--</div>
+      <div class="dp">
+        <button class="tb-act" onclick="toggleDD('dd-n')">🔔<span class="tb-notif-dot" id="nd"></span></button>
+        <div class="dm" id="dd-n" style="width:260px;">
+          <div style="padding:9px 13px;font-size:.72rem;font-weight:600;border-bottom:1px solid var(--line);color:var(--ink3);text-transform:uppercase;letter-spacing:.05em;">Notificações</div>
+          <div id="nl" style="max-height:200px;overflow-y:auto;"></div>
+        </div>
+      </div>
+      <div class="dp">
+        <button class="tb-act" onclick="toggleDD('dd-cfg')">⚙</button>
+        <div class="dm" id="dd-cfg" style="width:210px;padding:10px 12px;">
+          <div class="set-row"><div><div class="set-l">Tema escuro</div><div class="set-s">Alternar aparência</div></div><label class="tsw"><input type="checkbox" id="th-tgl" onchange="toggleTheme()"/><div class="tst"></div><div class="tth"></div></label></div>
+          <div class="set-row"><div><div class="set-l">Menu compacto</div><div class="set-s">Recolher sidebar</div></div><label class="tsw"><input type="checkbox" id="sb-tgl" onchange="toggleSB()"/><div class="tst"></div><div class="tth"></div></label></div>
+        </div>
+      </div>
+      <div class="dp">
+        <div class="u-pill" onclick="toggleDD('dd-u')">
+          <div class="u-av" id="ta">A</div>
+          <div><div class="u-name" id="tn">Admin</div><div class="u-role" id="tr">Administrador</div></div>
+        </div>
+        <div class="dm" id="dd-u">
+          <button class="dmi" onclick="SV('perfil');CDD()">Meu perfil</button>
+          <hr class="dd-sep"/>
+          <button class="dmi" onclick="doLogout()" style="color:var(--red);">Sair</button>
+        </div>
+      </div>
+    </header>
+
+    <div id="content">
+
+      <!-- DASHBOARD -->
+      <div class="view active" id="view-dashboard">
+        <div class="ph"><div><div class="pg-title">Dashboard</div><div class="pg-sub" id="ds-sub">Visão geral operacional</div></div></div>
+        <div class="g4" id="ds-stats" style="margin-bottom:16px;"></div>
+        <div class="g2" style="margin-bottom:16px;">
+          <div class="card cp"><div class="ch"><div class="ct"><span class="ct-ico">▪</span>Ocorrências por mês</div></div><div class="bar-w" id="ds-chart"></div></div>
+          <div class="card cp"><div class="ch"><div class="ct"><span class="ct-ico">▪</span>Atividade recente</div></div><div id="ds-tl"></div></div>
+        </div>
+        <div class="g2">
+          <div class="card cp"><div class="ch"><div class="ct"><span class="ct-ico">▪</span>Inspeções recentes</div><button class="btn btn-s btn-sm" onclick="SV('inspecao')">Ver todas</button></div><div id="ds-il"></div></div>
+          <div class="card cp"><div class="ch"><div class="ct"><span class="ct-ico">▪</span>Ocorrências em aberto</div><button class="btn btn-s btn-sm" onclick="SV('riscos')">Ver todas</button></div><div id="ds-rl"></div></div>
+        </div>
+      </div>
+
+      <!-- INSPEÇÃO -->
+      <div class="view" id="view-inspecao">
+        <div class="ph">
+          <div><div class="pg-title">Inspeção de Segurança</div><div class="pg-sub">Checklists por categoria operacional</div></div>
+          <div style="display:flex;gap:7px;"><button class="btn btn-s" onclick="setIT('list')">Ver inspeções</button><button class="btn btn-p" onclick="setIT('new')">+ Nova inspeção</button></div>
+        </div>
+        <div id="il-v">
+          <div class="card cp">
+            <div class="ch">
+              <div class="ct"><span class="ct-ico">▪</span>Registros de inspeção</div>
+              <div style="display:flex;gap:7px;">
+                <select class="fsl" style="width:auto;padding:5px 8px;font-size:.73rem;" id="if-cat" onchange="renderIL()"><option value="">Todas as categorias</option><option>FOD</option><option>Fauna</option><option>Incêndio</option><option>Obras</option><option>Operações de Aeronaves</option></select>
+                <select class="fsl" style="width:auto;padding:5px 8px;font-size:.73rem;" id="if-st" onchange="renderIL()"><option value="">Todos os status</option><option>Concluída</option><option>Em andamento</option></select>
+              </div>
+            </div>
+            <div class="tw"><table class="tbl"><thead><tr><th>Nº</th><th>Data</th><th>Responsável</th><th>Local</th><th>Categoria</th><th>Conformidade</th><th>Status</th><th></th></tr></thead><tbody id="il-tb"></tbody></table></div>
+          </div>
+        </div>
+        <div id="in-v" style="display:none;">
+          <div id="is1">
+            <div class="card cp" style="margin-bottom:14px;">
+              <div class="ct" style="margin-bottom:14px;"><span class="ct-ico">▪</span>Dados da inspeção</div>
+              <div class="fg fg3">
+                <div class="ff"><label class="fl">Responsável <span class="r">*</span></label><input class="fi" id="i-r" placeholder="Nome do inspetor"/></div>
+                <div class="ff"><label class="fl">Data e hora <span class="r">*</span></label><input class="fi" type="datetime-local" id="i-dt"/></div>
+                <div class="ff"><label class="fl">Modalidade</label><select class="fsl" id="i-tu"><option>VSOP - Periódica</option><option>VSOP - Rotineira</option><option>PSO - Pesquisa</option></select></div>
+                <div class="ff"><label class="fl">Local<span class="r">*</span></label><select class="fsl" id="i-lo"><option value="">Selecione</option><option>TWY</option><option>PPD</option><option>Pátio de Aeronaves</option><option>Pista</option><option>Hangar Gol</option></select></div>
+                <div class="ff"><label class="fl">Área <span class="r">*</span></label><input class="fi" id="i-r" placeholder="Detalhamento do local"/></div>
+                <div class="ff s3"><label class="fl">Observações iniciais</label><textarea class="fta" id="i-ob" style="min-height:54px;" placeholder="Condições do local, contexto geral..."></textarea></div>
+              </div>
+            </div>
+            <div class="card cp">
+              <div class="ct" style="margin-bottom:14px;"><span class="ct-ico">▪</span>Categoria da inspeção <span class="r">*</span></div>
+              <div class="cat-grid">
+                <div class="cat-card" onclick="selCat('FOD')" data-cat="FOD"><span class="cat-ico">🔩</span><div class="cat-nm">FOD</div><div class="cat-desc">Foreign Object Debris</div></div>
+                <div class="cat-card" onclick="selCat('Fauna')" data-cat="Fauna"><span class="cat-ico">🦅</span><div class="cat-nm">Fauna</div><div class="cat-desc">Controle de animais</div></div>
+                <div class="cat-card" onclick="selCat('Incêndio')" data-cat="Incêndio"><span class="cat-ico">🔥</span><div class="cat-nm">Incêndio</div><div class="cat-desc">Prevenção e combate</div></div>
+                <div class="cat-card" onclick="selCat('Obras')" data-cat="Obras"><span class="cat-ico">🏗️</span><div class="cat-nm">Obras</div><div class="cat-desc">Áreas em construção</div></div>
+                <div class="cat-card" onclick="selCat('Operações de Aeronaves')" data-cat="Operações de Aeronaves"><span class="cat-ico">✈️</span><div class="cat-nm">Op. de Aeronaves</div><div class="cat-desc">Rampa e movimento</div></div>
+              </div>
+              <div id="cat-info" style="display:none;" class="alert al-b" style="margin-bottom:12px;"></div>
+              <div style="display:flex;justify-content:flex-end;gap:7px;margin-top:12px;">
+                <button class="btn btn-s" onclick="setIT('list')">Cancelar</button>
+                <button class="btn btn-p" onclick="goCheck()">Iniciar checklist →</button>
+              </div>
+            </div>
+          </div>
+          <div id="is2" style="display:none;">
+            <div class="ph" style="margin-bottom:14px;">
+              <div><div class="pg-title" id="cl-ttl">Checklist</div><div class="pg-sub" id="cl-sub"></div></div>
+              <button class="btn btn-s" onclick="backS1()">← Voltar</button>
+            </div>
+            <div class="g2" style="margin-bottom:14px;">
+              <div class="card cp">
+                <div style="display:flex;gap:18px;flex-wrap:wrap;margin-bottom:10px;">
+                  <div><span style="font-size:1.4rem;font-weight:700;font-family:var(--mono);color:var(--green);" id="cn-ok">0</span><div style="font-size:.62rem;color:var(--ink3);font-weight:600;text-transform:uppercase;letter-spacing:.05em;">Conformes</div></div>
+                  <div><span style="font-size:1.4rem;font-weight:700;font-family:var(--mono);color:var(--red);" id="cn-nok">0</span><div style="font-size:.62rem;color:var(--ink3);font-weight:600;text-transform:uppercase;letter-spacing:.05em;">Não conf.</div></div>
+                  <div><span style="font-size:1.4rem;font-weight:700;font-family:var(--mono);color:var(--ink3);" id="cn-na">0</span><div style="font-size:.62rem;color:var(--ink3);font-weight:600;text-transform:uppercase;letter-spacing:.05em;">N/A</div></div>
+                  <div><span style="font-size:1.4rem;font-weight:700;font-family:var(--mono);color:var(--amber);" id="cn-p">0</span><div style="font-size:.62rem;color:var(--ink3);font-weight:600;text-transform:uppercase;letter-spacing:.05em;">Pendentes</div></div>
+                </div>
+                <div class="progress"><div class="pbar" id="cl-pb" style="width:0%;"></div></div>
+              </div>
+              <div class="card cp" style="display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:wrap;">
+                <button class="btn btn-s btn-sm" onclick="markAll('ok')">Marcar todos como OK</button>
+                <button class="btn btn-p" onclick="finishInsp()">Finalizar inspeção</button>
+              </div>
+            </div>
+            <div class="card cp"><div id="cl-items"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RISCOS / OCORRÊNCIAS -->
+      <div class="view" id="view-riscos">
+        <div class="ph">
+          <div><div class="pg-title">Gerenciamento de Riscos</div><div class="pg-sub">Registro, tratamento e resolução de ocorrências operacionais</div></div>
+          <div style="display:flex;gap:7px;">
+            <button class="btn btn-s" onclick="setRT('list')">Ver ocorrências</button>
+            <button class="btn btn-p" onclick="setRT('new')">+ Nova ocorrência</button>
+          </div>
+        </div>
+
+        <!-- LISTA -->
+        <div id="rl-v">
+          <div class="card cp" style="margin-bottom:12px;">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <input class="fi" style="flex:1;min-width:160px;" placeholder="Buscar por título, agente ou descrição..." id="rs-txt" oninput="renderRL()"/>
+              <select class="fsl" style="width:auto;" id="rs-st" onchange="renderRL()">
+                <option value="">Todos os status</option>
+                <option>Aberta</option><option>Em tratamento</option><option>Resolvida</option>
+              </select>
+              <select class="fsl" style="width:auto;" id="rs-pr" onchange="renderRL()">
+                <option value="">Todas as prioridades</option>
+                <option>Alta</option><option>Média</option><option>Baixa</option>
+              </select>
+              <select class="fsl" style="width:auto;" id="rs-cat" onchange="renderRL()">
+                <option value="">Todas as classificações</option>
+                <option>DERRAMAMENTO - COMBUSTIVEL</option><option>INFRAÇÃO</option>
+                <option>MANUTENÇÃO / INFRAESTRUTURA</option><option>OC. AERONAUTICA</option>
+                <option>OC. AREA DE MOVIMENTO</option><option>OC. OPERACIONAL</option>
+                <option>OC. SOLO</option><option>RISCO EXTERNO</option><option>RISCO FAUNA</option>
+              </select>
+              <button class="btn btn-s btn-sm" onclick="clearRLFilters()">Limpar filtros</button>
+            </div>
+          </div>
+          <div id="occ-cards-wrap"></div>
+        </div>
+
+        <!-- NOVA OC -->
+        <div id="rn-v" style="display:none;">
+          <div class="card cp">
+            <div class="ct" style="margin-bottom:14px;"><span class="ct-ico">▪</span>Registrar nova ocorrência</div>
+            <div class="fg fg2">
+              <div class="ff"><label class="fl">Título <span class="r">*</span></label><input class="fi" id="rn-ti" placeholder="Título objetivo da ocorrência"/></div>
+              <div class="ff"><label class="fl">Data <span class="r">*</span></label><input class="fi" type="date" id="rn-dt"/></div>
+              <div class="ff"><label class="fl">Agente / Responsável <span class="r">*</span></label><input class="fi" id="rn-ag" placeholder="Nome do responsável"/></div>
+              <div class="ff"><label class="fl">Empresa</label>
+                <select class="fsl" id="rn-em"><option value="">Selecione</option><option>AZUL</option><option>BHA - FAUNA</option><option>BHA - INFRA</option><option>BHA - MAN</option><option>BHA - OPS</option><option>GOL</option><option>LATAM</option><option>REAL AVIATION</option></select>
+              </div>
+              <div class="ff s2"><label class="fl">Descrição <span class="r">*</span></label><textarea class="fta" id="rn-ds" placeholder="Descreva a ocorrência com o máximo de detalhes possível..."></textarea></div>
+            </div>
+            <div style="display:flex;gap:7px;justify-content:flex-end;margin-top:14px;">
+              <button class="btn btn-s" onclick="setRT('list')">Cancelar</button>
+              <button class="btn btn-p" onclick="saveRisk()">Registrar ocorrência</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- USUÁRIOS -->
+      <div class="view" id="view-usuarios">
+        <div class="ph"><div><div class="pg-title">Usuários</div><div class="pg-sub">Controle de acesso por perfil</div></div><button class="btn btn-p" onclick="openUM()">+ Novo usuário</button></div>
+        <div class="card"><div class="tw"><table class="tbl"><thead><tr><th>Usuário</th><th>Nome</th><th>Perfil</th><th>Cargo</th><th>Status</th><th>Último acesso</th><th></th></tr></thead><tbody id="ut-tb"></tbody></table></div></div>
+      </div>
+
+      <!-- PERFIL -->
+      <div class="view" id="view-perfil">
+        <div class="ph"><div><div class="pg-title">Meu Perfil</div><div class="pg-sub">Informações e preferências da conta</div></div></div>
+        <div style="max-width:420px;display:flex;flex-direction:column;gap:12px;">
+          <div class="card cp">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--line);">
+              <div class="u-av" style="width:40px;height:40px;font-size:.82rem;" id="pf-av">A</div>
+              <div><div style="font-weight:600;font-size:.88rem;" id="pf-nm">Admin</div><div style="color:var(--ink3);font-size:.72rem;" id="pf-rl">Administrador</div></div>
+            </div>
+            <div class="fg" style="gap:10px;">
+              <div class="ff"><label class="fl">Nome completo</label><input class="fi" id="pf-fn" placeholder="Seu nome"/></div>
+              <div class="ff"><label class="fl">Cargo</label><input class="fi" id="pf-cg" placeholder="Ex: Inspetor de Segurança"/></div>
+            </div>
+            <button class="btn btn-p btn-sm" style="margin-top:12px;" onclick="savePerfil()">Salvar alterações</button>
+          </div>
+          <div class="card cp">
+            <div class="ct" style="margin-bottom:12px;"><span class="ct-ico">▪</span>Alterar senha</div>
+            <div class="fg" style="gap:10px;">
+              <div class="ff"><label class="fl">Senha atual</label><input class="fi" type="password" id="pf-po"/></div>
+              <div class="ff"><label class="fl">Nova senha</label><input class="fi" type="password" id="pf-pn"/></div>
+            </div>
+            <button class="btn btn-s btn-sm" style="margin-top:12px;" onclick="toast('Senha alterada com sucesso.','success')">Alterar senha</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- MODAL INSPEÇÃO -->
+<div class="mo" id="mo-i">
+  <div class="modal modal-lg">
+    <div class="mh"><div class="mt" id="mo-i-t">Inspeção</div><button class="mc" onclick="CM('mo-i')">✕</button></div>
+    <div class="mb" id="mo-i-b"></div>
+    <div class="mf"><button class="btn btn-d btn-sm" onclick="delInsp()">Excluir</button><div style="flex:1;"></div><button class="btn btn-s" onclick="CM('mo-i')">Fechar</button></div>
+  </div>
+</div>
+
+<!-- MODAL RISCO — TRATATIVA COMPLETA -->
+<div class="mo" id="mo-r">
+  <div class="modal" style="max-width:820px;">
+    <div class="mh">
+      <div class="mt" id="mo-r-t">Tratar Ocorrência</div>
+      <button class="mc" onclick="CM('mo-r')">✕</button>
+    </div>
+    <div class="mb">
+
+      <!-- Dados originais (readonly) -->
+      <div class="ms-title">Dados originais</div>
+      <div class="fg fg2" style="gap:10px;">
+        <div class="ff"><label class="fl">Título</label><input class="fi fi-ro" id="mTitulo" readonly/></div>
+        <div class="ff"><label class="fl">Data</label><input class="fi fi-ro" id="mData" readonly/></div>
+        <div class="ff"><label class="fl">Agente</label><input class="fi fi-ro" id="mAgente" readonly/></div>
+        <div class="ff"><label class="fl">Status atual</label><input class="fi fi-ro" id="mStatus" readonly/></div>
+        <div class="ff s2"><label class="fl">Descrição original</label><textarea class="fta fi-ro" id="mDesc" readonly style="min-height:60px;"></textarea></div>
+      </div>
+
+      <!-- Identificação -->
+      <div class="ms-title">Identificação</div>
+      <div class="fg fg3" style="gap:10px;">
+        <div class="ff"><label class="fl">Status</label>
+          <select class="fsl" id="mStatusEdit">
+            <option value="">Selecione</option>
+            <option>Aberta</option><option>Em tratamento</option><option>Resolvida</option>
+          </select>
+        </div>
+        <div class="ff"><label class="fl">Nº da ocorrência</label><input class="fi" id="mNumOc" placeholder="Ex.: 2025-001"/></div>
+        <div class="ff"><label class="fl">Origem da ocorrência</label><input class="fi" id="mOrigem" placeholder="Ex.: Kaero, E-mail..."/></div>
+        <div class="ff"><label class="fl">Data de recebimento</label><input class="fi" type="date" id="mDataReceb"/></div>
+        <div class="ff"><label class="fl">Data e horário do evento</label><input class="fi" type="datetime-local" id="mDataHoraEvento"/></div>
+        <div class="ff"><label class="fl">Prioridade</label>
+          <select class="fsl" id="mPrioridade">
+            <option value="">Selecione</option>
+            <option>Alta</option><option>Média</option><option>Baixa</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Classificação -->
+      <div class="ms-title">Classificação aeronáutica</div>
+      <div class="fg fg2" style="gap:10px;">
+        <div class="ff s2"><label class="fl">Biblioteca (perigo)</label>
+          <select class="fsl" id="mBiblioteca">
+            <option value="">Selecione</option>
+            <option>P-1: FOD</option>
+            <option>P-2: Falha no gerenciamento do perigo fauna</option>
+            <option>P-4: Jet Blast</option>
+            <option>P-6: Manuseio de combustível</option>
+            <option>P-7: Movimentação de Solo</option>
+            <option>P-15: Operações de Rampa (marshalling, catering, reboque, manuseio de bagagens, pontes de embarque, etc)</option>
+            <option>P-19: Infraestrutura Deficiente</option>
+            <option>P-20: Emergência Aeronáutica</option>
+            <option>P-21: Fatores Externos</option>
+          </select>
+        </div>
+        <div class="ff"><label class="fl">Classificação</label>
+          <select class="fsl" id="mClassificacao">
+            <option value="">Selecione</option>
+            <option>DERRAMAMENTO - COMBUSTIVEL</option><option>INFRAÇÃO</option>
+            <option>MANUTENÇÃO / INFRAESTRUTURA</option><option>OC. AERONAUTICA</option>
+            <option>OC. AREA DE MOVIMENTO</option><option>OC. OPERACIONAL</option>
+            <option>OC. SOLO</option><option>RISCO EXTERNO</option><option>RISCO FAUNA</option>
+          </select>
+        </div>
+        <div class="ff"><label class="fl">Tipificação</label>
+          <select class="fsl" id="mTipificacao">
+            <option value="">Selecione</option>
+            <option>ACIDENTE DE TRABALHO</option><option>COLISSGSO- VEICULOS/EQUIPAMENTOS</option>
+            <option>DERRAMAMENTO - COMBUSTIVEL</option><option>DESAGREGAÇÃO DE PAVIMENTO</option>
+            <option>EMERGENCIA - MAY DAY</option><option>FALHA DE PROCEDIMENTO</option>
+            <option>INCURSÃO DE TWY R / S/ T</option><option>PANE EQUIPAMENTO</option>
+            <option>PRINCIPIO DE INCENDIO EM EQUIPAMENTOS</option><option>RISCO EXTERNO - LASER</option>
+            <option>RISCO FAUNA - COM DANO</option><option>RISCO FAUNA - SEM DANO</option>
+            <option>RISCO FAUNA - AVISTAMENTO</option><option>RISCO FOD - AVISTAMENTO</option>
+            <option>TOMBAMENTO DE EQUIPAMENTO</option><option>UREGENCIA - PAN PAN</option>
+          </select>
+        </div>
+        <div class="ff"><label class="fl">Tipo de ocorrência (detalhamento)</label>
+          <select class="fsl" id="mTipo">
+            <option value="">Selecione</option>
+            <option>ACIDENTE DE TRABALHO</option><option>AVISTAMENTO DE FAUNA</option>
+            <option>COLISSGSOCOM FAUNA</option><option>COLISSGSOENVOLVENDO AERONAVE</option>
+            <option>CONTROLE DE ACESSO</option><option>DERRAMAMENTO DE COMBUSTIVEL AERONAVE</option>
+            <option>DESCUMPRIMENTO DA NORMA</option><option>EMERGENCIA - MAY DAY</option>
+            <option>F.O.D</option><option>IMPRUDÊNCIA/INDISCIPLINA NA DIREÇÃO</option>
+            <option>INCURSSGSODE TWY</option><option>INFRAESTRUTURA AEROPORTUARIA</option>
+            <option>JET BLAST</option><option>LASER</option><option>OCORRENCIA DE SOLO</option>
+            <option>PERIGO FAUNA</option><option>PROCEDIMENTO CIA AEREA</option>
+            <option>UREGENCIA - PAN PAN</option>
+            <option>VEÍCULOS E/OU EQUIPAMENTOS APRESENTANDO PROBLEMAS DURANTE A OPERAÇÃO</option>
+          </select>
+        </div>
+        <div class="ff"><label class="fl">Risco</label>
+          <select class="fsl" id="mRisco">
+            <option value="">Selecione</option>
+            <option>ABALROAMENTO DE AERONAVE COM ESCADA</option><option>APONTAMENTO DE LASER</option>
+            <option>AVISTAMENTO DE CARCAÇA</option><option>AVISTAMENTO DE COBRA</option>
+            <option>COLISÃO COM AVE</option><option>COLISÃO DE TRATOR COM TOWBAR</option>
+            <option>DERRAMAMENTO DE COMBUSTÍVEL</option><option>DESAGREGAÇÃO DE PAVIMENTO</option>
+            <option>DETRITOS DE PAVIMENTO</option><option>ESCADA DE MANUTENÇÃO PRENSADA NA AERONAVE</option>
+            <option>ESTOURO DE CÂMARA DE AR</option><option>F.O.D</option>
+            <option>INCURSÃO DE TWY</option><option>INDICAÇÃO DE FOGO NO PORÃO</option>
+            <option>INGRESSO ERRADO NA POSIÇÃO</option><option>INVASÃO DE ÁREA DE SEGURANÇA DA AERONAVE</option>
+            <option>JET BLAST</option><option>OBSTRUÇÃO NA ÁREA DE SEGURANÇA DA AERONAVE</option>
+            <option>PANE DE BATERIA NO ÔNIBUS</option><option>PANE DE REBOCADOR DURANTE PUSHBACK</option>
+            <option>PANE ELÉTRICA</option><option>PARAFUSO na TWY</option><option>PISTA ESCORREGADIA</option>
+            <option>PRINCIPIO DE INCÊNDIO</option><option>QUEBRA DE CAMBÃO</option>
+            <option>QUEBRA DE PINO DE CISALHAMENTO DA BARRA</option><option>QUEDA DE COLABORADOR</option>
+            <option>RECOLHIMENTO DE CARCAÇA</option><option>SOLTURA DE RODA</option>
+            <option>TOMBAMENTO DE EQUIPAMENTO</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Localização -->
+      <div class="ms-title">Localização e envolvidos</div>
+      <div class="fg fg2" style="gap:10px;">
+        <div class="ff"><label class="fl">Local</label>
+          <select class="fsl" id="mLocal">
+            <option value="">Selecione</option>
+            <option>P1 BOX 112</option><option>P1 BOX 114</option><option>P2 BOX 119</option>
+            <option>P2 BOX 122</option><option>P2 BOX 127</option><option>P2 BOX 128</option>
+            <option>P2 BOX 129</option><option>P2 BOX 130</option><option>P2 BOX 134</option>
+            <option>P2 BOX 135</option><option>PPD</option><option>TWY ECO</option>
+            <option>TWY FOX TROT 2</option><option>TWY T</option><option>VIA DE ACESSO</option>
+            <option>VIAS DE SERVICO P1</option><option>VIAS DE SERVICO P2</option>
+          </select>
+        </div>
+        <div class="ff"><label class="fl">Empresa envolvida</label>
+          <select class="fsl" id="mEmpresa">
+            <option value="">Selecione</option>
+            <option>AZUL</option><option>BHA - FAUNA</option><option>BHA - INFRA</option>
+            <option>BHA - MAN</option><option>BHA - OPS</option>
+            <option>GOL</option><option>LATAM</option><option>REAL AVIATION</option>
+          </select>
+        </div>
+        <div class="ff s2"><label class="fl">Envolvidos (pessoas / setores)</label>
+          <input class="fi" id="mEnvolvidos" placeholder="Nomes ou setores envolvidos"/>
+        </div>
+      </div>
+
+      <!-- Detalhamento -->
+      <div class="ms-title">Detalhamento da tratativa</div>
+      <div class="fg" style="gap:10px;">
+        <div class="ff"><label class="fl">Detalhamento</label>
+          <textarea class="fta" id="mDetalhamento" placeholder="Contexto, causas e impactos identificados..."></textarea>
+        </div>
+        <div class="ff"><label class="fl">Tratativas realizadas</label>
+          <textarea class="fta" id="mTratativas" placeholder="Ações já tomadas para tratar a ocorrência..."></textarea>
+        </div>
+        <div class="ff">
+          <label class="fl">Plano de ação (5W1H)</label>
+          <div id="planoTable" style="margin-top:4px;"></div>
+          <button type="button" onclick="addPlanoRow()" class="btn-add-plano">+ Adicionar linha SGSOplano</button>
+        </div>
+        <div class="fg fg2" style="gap:10px;">
+          <div class="ff"><label class="fl">Prazo de resolução</label><input class="fi" type="date" id="mPrazo"/></div>
+          <div class="ff"><label class="fl">Responsável pela tratativa</label><input class="fi" id="mResponsavel" placeholder="Nome do responsável"/></div>
+        </div>
+      </div>
+
+    </div>
+    <div class="mf">
+      <button class="btn btn-d btn-sm" onclick="delRisk()">Excluir</button>
+      <div style="flex:1;"></div>
+      <button class="btn btn-s" onclick="CM('mo-r')">Fechar</button>
+      <button class="btn btn-ok btn-sm" onclick="resolverModal()">Marcar como resolvida</button>
+      <button class="btn btn-p btn-sm" onclick="salvarTratativa()">Salvar tratativa</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL USUÁRIO -->
+<div class="mo" id="mo-u">
+  <div class="modal">
+    <div class="mh"><div class="mt" id="mo-u-t">Usuário</div><button class="mc" onclick="CM('mo-u')">✕</button></div>
+    <div class="mb">
+      <div class="fg" style="gap:10px;">
+        <div class="ff"><label class="fl">Nome completo <span class="r">*</span></label><input class="fi" id="u-nm"/></div>
+        <div class="ff"><label class="fl">Usuário (login) <span class="r">*</span></label><input class="fi" id="u-un"/></div>
+        <div class="ff"><label class="fl">Senha</label><input class="fi" type="password" id="u-pw"/></div>
+        <div class="ff"><label class="fl">Perfil</label><select class="fsl" id="u-ro"><option value="user">Usuário operacional</option><option value="admin">Administrador</option></select></div>
+        <div class="ff"><label class="fl">Cargo</label><input class="fi" id="u-cg"/></div>
+      </div>
+    </div>
+    <div class="mf"><button class="btn btn-s" onclick="CM('mo-u')">Cancelar</button><button class="btn btn-p" onclick="saveUser()">Salvar usuário</button></div>
+  </div>
+</div>
+
+<div id="tw"></div>
+<script src="script.js"></script>
+</body>
+</html>
